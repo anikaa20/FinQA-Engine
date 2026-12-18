@@ -1,0 +1,8 @@
+{
+  "selection": "Prefer higher development answer accuracy among frozen FinQANet retrievers, ties favor BERT. Keep both arms for the paired test. Gold and Qwen are dev diagnostics.",
+  "test_arms": ["bert-finqanet", "tfidf-finqanet"],
+  "bootstrap_seed": 8042,
+  "draws": 10000,
+  "confidence": 0.95,
+  "lexical_config": "configs/reproduction/tfidf.json"
+}
