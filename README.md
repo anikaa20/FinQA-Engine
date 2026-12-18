@@ -5,20 +5,19 @@ This project reproduces a financial question-answering pipeline, compares it wit
 
 **The strongest result was retrieval.** On the public FinQA test split, BERT recovered 93.03% of the annotated facts on average within its top five results. The complete system answered 27.20% of questions correctly. Comparing the selected evidence and generated programs helps explain that gap.
 
-[Try the demo](#run-the-demo) · [Architecture diagrams](docs/architecture.md) · [Full research report](docs/error_analysis.md) · [Reproduction guide](docs/reproduction.md) · [File guide](docs/files.md)
+[Try the demo](#run-the-demo) · [Architecture diagrams](docs/architecture.md) · [Full research report](docs/error_analysis.md) · [Reproduction guide](docs/reproduction.md)
 
 ## System overview
 
 The repository combines a trained retrieval and reasoning pipeline, controlled model comparisons and an interactive report explorer.
 
-| Work completed | Evidence |
+| Component | Implementation |
 |---|---|
-| Inspected 8,281 financial questions and preserved the official train, development and public test splits | [Dataset analysis](docs/dataset_analysis.md) |
-| Compared TF-IDF, MiniLM embeddings and a trained BERT retriever | [Retrieval results](docs/comparison_results.md#controlled-comparison-results) |
-| Trained a BERT and LSTM program generator, implemented a calculation engine and scored predictions with the authors’ evaluator | [Generator](docs/generator.md) · [Evaluation](docs/evaluation.md) |
-| Evaluated Qwen2.5-1.5B-Instruct across 3,532 generations using two prompts and two evidence conditions | [Controlled comparison](docs/comparison_results.md#completed-llm-comparison) |
-| Analyzed 7,129 incorrect predictions across systems using overlapping error flags, then estimated paired uncertainty | [Error frequencies](results/error_analysis/labels.csv) · [Ablations](results/error_analysis/ablations.csv) |
-| Built a Streamlit explorer for all 883 development questions, including report text, tables, evidence, predictions and execution traces | [Demo walkthrough](docs/demo.md) |
+| Report preparation | [Dataset validation](src/reproduction/dataset.py) and [candidate construction](src/reproduction/retrieval.py) |
+| Evidence selection | [BERT retriever](src/reproduction/bert_retriever.py), [TF-IDF](src/reproduction/tfidf.py) and [MiniLM comparison](src/extensions/model_comparison.py) |
+| Numerical reasoning | [Program generator](src/reproduction/generator.py) and [calculation engine](src/reproduction/executor.py) |
+| Research comparisons | [LLM experiments](src/extensions/compare.py) and [error analysis](docs/error_analysis.md) |
+| Interactive review | [Streamlit demo](app.py) with all 883 development examples |
 
 ## What happens between retrieval and the final answer?
 
@@ -60,11 +59,11 @@ American Express payment volume was 637 billion across 5 billion transactions. B
 
 | System | Development answer accuracy | Public test answer accuracy |
 |---|---:|---:|
-| [FinQANet with BERT retrieval](results/evaluation-test/metrics.json) | 29.67% | **27.20%** |
-| [Same generator with TF-IDF](results/error_analysis/tfidf-test-metrics.json) | 23.44% | 20.84% |
-| [FinQANet with annotated evidence](results/model_comparison/finqanet-gold/metrics.json) | 35.11% | - |
-| [Qwen direct answer with BERT evidence](results/model_comparison/chat/comparison.json) | 0.79% | - |
-| [Qwen JSON program with BERT evidence](results/model_comparison/chat/comparison.json) | 0.00% | - |
+| FinQANet with BERT retrieval | 29.67% | **27.20%** |
+| Same generator with TF-IDF | 23.44% | 20.84% |
+| FinQANet with annotated evidence | 35.11% | - |
+| Qwen direct answer with BERT evidence | 0.79% | - |
+| Qwen JSON program with BERT evidence | 0.00% | - |
 
 Dashes indicate conditions evaluated on development only. The authors report 61.24% execution accuracy and 58.86% program accuracy for their [corrected RoBERTa-large reference](https://github.com/czyssrs/FinQA#updates). Our independent BERT-base reproduction falls short of those scores. Encoder size, preprocessing, optimization and decoding differ.
 
@@ -72,29 +71,29 @@ Dashes indicate conditions evaluated on development only. The authors report 61.
 
 | Development retriever | Recall@3 | Recall@5 | Complete evidence at five |
 |---|---:|---:|---:|
-| [TF-IDF](results/tfidf-summary.json) | 70.93% | 81.76% | 70.67% |
-| [MiniLM](results/model_comparison/semantic.json) | 72.71% | 82.42% | 70.67% |
-| [BERT](results/evaluation-dev/metrics.json) | 89.54% | 93.65% | 87.20% |
+| TF-IDF | 70.93% | 81.76% | 70.67% |
+| MiniLM | 72.71% | 82.42% | 70.67% |
+| BERT | 89.54% | 93.65% | 87.20% |
 
 - **Retriever choice mattered.** With the same generator, BERT answered 73 more test questions correctly than TF-IDF. The gain was 6.36 percentage points, with a paired 95% bootstrap interval of 4.10 to 8.63 points.
-- **Long calculations remained difficult.** Both systems answered just 2 of 84 test questions requiring three or more operations correctly. [Complexity breakdown](results/error_analysis/complexity.csv)
+- **Long calculations remained difficult.** Both systems answered just 2 of 84 test questions requiring three or more operations correctly. [Complexity breakdown](docs/error_analysis.md)
 - **The LLM comparison measured formatting as well as reasoning.** The strict parser rejected all 1,766 JSON responses across both evidence conditions. Removing only enclosing Markdown fences recovered 239 executable programs, of which 16 were correct. These findings apply to the model and prompts tested here.
 
 ## Run the demo
 
-From the project root, use Python 3.12 and PowerShell. The [setup guide](docs/reproduction.md) also includes Linux and macOS commands.
+Use Python 3.12 for the demo. The shared [requirements file](requirements.txt) selects packages by Python version. Use a separate Python 3.11 environment for GPU training. Run these commands in PowerShell from the project root. The [setup guide](docs/reproduction.md) also includes Linux and macOS commands.
 
 ~~~powershell
 py -3.12 -m venv .venv-demo
 $py = ".\.venv-demo\Scripts\python.exe"
-& $py -m pip install -r environments/demo.txt
+& $py -m pip install -r requirements.txt
 & $py tools/prepare_demo.py
 & $py -m streamlit run app.py --server.address 127.0.0.1
 ~~~
 
 Open [localhost:8501](http://127.0.0.1:8501). Setup fetches missing public development data and the evaluator. Replay uses the included predictions and requires no GPU. Live inference requires separate model checkpoints. Raw dataset splits, model weights, private Kaggle archives and virtual environments are excluded.
 
-To check the published counts and prediction hashes offline, run `python tools/check_results.py`. This uses only the Python standard library.
+The only bundled prediction asset is [the compressed demo](assets/demo.json.gz). It stores candidate IDs, generated programs and Qwen responses. The app reconstructs evidence from the verified development reports and recomputes calculation traces. Training outputs, raw experiment logs and full test predictions stay outside version control. [Reproduce the research](docs/reproduction.md) to regenerate them.
 
 ## Experimental scope and limitations
 
