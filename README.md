@@ -13,11 +13,11 @@ The repository combines a trained retrieval and reasoning pipeline, controlled m
 
 | Component | Implementation |
 |---|---|
-| Report preparation | [Dataset validation](src/reproduction/dataset.py) and [candidate construction](src/reproduction/retrieval.py) |
-| Evidence selection | [BERT retriever](src/reproduction/bert_retriever.py), [TF-IDF](src/reproduction/tfidf.py) and [MiniLM comparison](src/extensions/model_comparison.py) |
-| Numerical reasoning | [Program generator](src/reproduction/generator.py) and [calculation engine](src/reproduction/executor.py) |
-| Research comparisons | [LLM experiments](src/extensions/compare.py) and [error analysis](docs/error_analysis.md) |
-| Interactive review | [Streamlit demo](app.py) with all 883 development examples |
+| Report preparation | Dataset validation and candidate construction |
+| Evidence selection | BERT retriever, TF-IDF and MiniLM comparison |
+| Numerical reasoning | Program generator and calculation engine |
+| Research comparisons | LLM experiments and error analysis |
+| Interactive review | Streamlit demo with all 883 development examples |
 
 ## What happens between retrieval and the final answer?
 
@@ -65,8 +65,6 @@ American Express payment volume was 637 billion across 5 billion transactions. B
 | Qwen direct answer with BERT evidence | 0.79% | - |
 | Qwen JSON program with BERT evidence | 0.00% | - |
 
-Dashes indicate conditions evaluated on development only. The authors report 61.24% execution accuracy and 58.86% program accuracy for their [corrected RoBERTa-large reference](https://github.com/czyssrs/FinQA#updates). Our independent BERT-base reproduction falls short of those scores. Encoder size, preprocessing, optimization and decoding differ.
-
 ### Retrieval and reasoning findings
 
 | Development retriever | Recall@3 | Recall@5 | Complete evidence at five |
@@ -76,7 +74,7 @@ Dashes indicate conditions evaluated on development only. The authors report 61.
 | BERT | 89.54% | 93.65% | 87.20% |
 
 - **Retriever choice mattered.** With the same generator, BERT answered 73 more test questions correctly than TF-IDF. The gain was 6.36 percentage points, with a paired 95% bootstrap interval of 4.10 to 8.63 points.
-- **Long calculations remained difficult.** Both systems answered just 2 of 84 test questions requiring three or more operations correctly. [Complexity breakdown](docs/error_analysis.md)
+- **Long calculations remained difficult.** Both systems answered just 2 of 84 test questions requiring three or more operations correctly. 
 - **The LLM comparison measured formatting as well as reasoning.** The strict parser rejected all 1,766 JSON responses across both evidence conditions. Removing only enclosing Markdown fences recovered 239 executable programs, of which 16 were correct. These findings apply to the model and prompts tested here.
 
 ## Run the demo
@@ -91,10 +89,6 @@ $py = ".\.venv-demo\Scripts\python.exe"
 & $py -m streamlit run app.py --server.address 127.0.0.1
 ~~~
 
-Open [localhost:8501](http://127.0.0.1:8501). Setup fetches missing public development data and the evaluator. Replay uses the included predictions and requires no GPU. Live inference requires separate model checkpoints. Raw dataset splits, model weights, private Kaggle archives and virtual environments are excluded.
-
-The only bundled prediction asset is [the compressed demo](assets/demo.json.gz). It stores candidate IDs, generated programs and Qwen responses. The app reconstructs evidence from the verified development reports and recomputes calculation traces. Training outputs, raw experiment logs and full test predictions stay outside version control. [Reproduce the research](docs/reproduction.md) to regenerate them.
-
 ## Experimental scope and limitations
 
 - **Splits.** Training used the 6,251-question split, with 6,250 eligible retrieval examples and 6,248 generator examples. Development used 883 questions for selection and comparisons. The public test split contained 1,147 questions. Its baseline score was known before the follow-up retrieval comparison.
@@ -106,5 +100,5 @@ The only bundled prediction asset is [the compressed demo](assets/demo.json.gz).
 
 [Zhiyu Chen et al., *FinQA: A Dataset of Numerical Reasoning over Financial Data*, EMNLP 2021](https://aclanthology.org/2021.emnlp-main.300/) introduced FinQA, FinQANet and the evaluation approach. [Authors’ repository](https://github.com/czyssrs/FinQA) · [BibTeX](https://aclanthology.org/2021.emnlp-main.300.bib) · [Upstream license](https://github.com/czyssrs/FinQA/blob/main/LICENSE)
 
-The [reproduction code](src/reproduction) implements the retriever and generator independently, adapts corrected rendering and conversion conventions, and uses the official evaluator alongside a local tracing engine. The [extensions](src/extensions) add the controlled LLM experiments, retrieval comparisons, error analysis, bootstrap estimates and demo. See the [attribution map](docs/architecture.md#attribution) for component-level sources.
+The reproduction code implements the retriever and generator independently, adapts corrected rendering and conversion conventions, and uses the official evaluator alongside a local tracing engine. The extensions add the controlled LLM experiments, retrieval comparisons, error analysis, bootstrap estimates and demo. See the attribution map for component-level sources.
 
