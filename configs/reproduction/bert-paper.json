@@ -1,0 +1,13 @@
+{
+  "profile": "paper-aligned settings with documented adaptations",
+  "model": "google-bert/bert-base-uncased",
+  "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+  "seed": 42,
+  "negative_ratio": 3,
+  "max_length": 512,
+  "dropout": 0.1,
+  "learning_rate": 0.00003,
+  "batch_size": 16,
+  "eval_batch_size": 16,
+  "epochs": 3
+}
