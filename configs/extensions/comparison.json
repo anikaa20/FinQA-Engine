@@ -1,0 +1,10 @@
+{
+  "split":"dev", "seed":42, "threads":4, "batch":32,
+  "encoder":"sentence-transformers/all-MiniLM-L6-v2",
+  "revision":"1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "checkpoint":"transfer/generator-export/run/best",
+  "generator_sha256":"ecb2e6e53520aba950f124533dfa7591930bee34e12ed1a9d24f5a2cffead59d",
+  "conditions":["bert","gold"],
+  "modes":["direct","program"],
+  "do_sample":false, "max_new_tokens":256
+}
