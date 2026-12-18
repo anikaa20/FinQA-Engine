@@ -1,0 +1,26 @@
+{
+  "candidate_preparation": {
+    "scope": "one question's report page",
+    "text": "unchanged pre_text and post_text entries",
+    "table": "corrected FinQA renderer, all rows including row 0",
+    "position_order": "pre_text, table, post_text",
+    "alignment": "exact indexed key; text matches only for diagnostics"
+  },
+  "retriever": {
+    "idf_fit_split": "train",
+    "documents": "one document per candidate occurrence per training example, including repeats and empty strings",
+    "token_pattern": "(?u)\\b\\w\\w+\\b",
+    "case": "lower",
+    "features": "word unigrams, no stop-word list, no stemming",
+    "tf": "raw count",
+    "idf": "ln((1 + N) / (1 + df)) + 1",
+    "normalization": "L2, out-of-vocabulary terms ignored",
+    "similarity": "cosine, zero for empty vectors",
+    "tie_break": "ascending original document position"
+  },
+  "evaluation": {
+    "split": "dev",
+    "cutoffs": [3, 5],
+    "unmapped_policy": "exclude whole question from both metrics and report the reason"
+  }
+}
